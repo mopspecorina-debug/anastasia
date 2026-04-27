@@ -1,0 +1,256 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Приглашение 💙</title>
+
+<style>
+    * {
+        margin: 0;
+        padding: 0;
+        box-sizing: border-box;
+        font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    body {
+        height: 100vh;
+        overflow: hidden;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        color: white;
+        text-align: center;
+        background: radial-gradient(circle at bottom, #0a0f2c, #000);
+    }
+
+    /* ⭐️ Звезды */
+    .stars {
+        position: fixed;
+        width: 100%;
+        height: 100%;
+        overflow: hidden;
+        z-index: 0;
+    }
+
+    .star {
+        position: absolute;
+        width: 2px;
+        height: 2px;
+        background: white;
+        opacity: 0.8;
+        animation: twinkle 2s infinite alternate;
+    }
+
+    @keyframes twinkle {
+        from { opacity: 0.2; }
+        to { opacity: 1; }
+    }
+
+    /* 📦 Контент */
+    .container {
+        position: relative;
+        z-index: 2;
+        padding: 20px;
+    }
+
+    img {
+        width: 180px;
+        margin-bottom: 20px;
+        transition: transform 0.5s ease;
+    }
+
+    .happy {
+        animation: jump 0.6s ease infinite alternate;
+    }
+
+    @keyframes jump {
+        from { transform: translateY(0); }
+        to { transform: translateY(-10px); }
+    }
+
+    h1 {
+        margin-bottom: 20px;
+        font-size: 22px;
+    }
+
+    .buttons {
+        display: flex;
+        gap: 15px;
+        justify-content: center;
+        flex-wrap: wrap;
+        position: relative;
+    }
+
+    button {
+        padding: 12px 20px;
+        border-radius: 20px;
+        border: none;
+        cursor: pointer;
+        font-size: 16px;
+        transition: all 0.3s ease;
+        backdrop-filter: blur(10px);
+        background: rgba(100, 150, 255, 0.3);
+        color: white;
+    }
+
+    button:hover {
+        transform: scale(1.1);
+        background: rgba(100, 150, 255, 0.6);
+    }
+
+    .no {
+        position: absolute;
+    }
+
+    .final {
+        font-size: 24px;
+        animation: glow 1.5s infinite alternate;
+    }
+
+    @keyframes glow {
+        from { text-shadow: 0 0 5px #6aa8ff; }
+        to { text-shadow: 0 0 20px #6aa8ff; }
+    }
+
+    /* 💖 сердечки */
+    .heart {
+        position: fixed;
+        color: pink;
+        font-size: 20px;
+        animation: float 3s linear forwards;
+    }
+
+    @keyframes float {
+        to {
+            transform: translateY(-100vh);
+            opacity: 0;
+        }
+    }
+</style>
+</head>
+
+<body>
+
+<div class="stars" id="stars"></div>
+
+<div class="container">
+    <img id="raccoon" src="https://i.imgur.com/4AiXzf8.png">
+    <h1 id="question">Пойдешь со мной на свидание?</h1>
+
+    <div class="buttons" id="buttons">
+        <button onclick="nextStep()">Да</button>
+        <button class="no" id="noBtn">Нет</button>
+    </div>
+</div>
+
+<audio id="music" loop>
+    <source src="https://cdn.pixabay.com/download/audio/2022/03/15/audio_5f6f0f7b47.mp3?filename=romantic-ambient-110397.mp3">
+</audio>
+
+<script>
+let step = 0;
+const questions = [
+    ["Пойдешь со мной на свидание?", "Да", "Нет"],
+    ["Зайдешь за мной?", "Обязательно", "Не-а"],
+    ["Кушац планируется?", "Без этого никак", "На диете"]
+];
+
+const questionEl = document.getElementById("question");
+const buttonsEl = document.getElementById("buttons");
+const noBtn = document.getElementById("noBtn");
+const raccoon = document.getElementById("raccoon");
+const music = document.getElementById("music");
+
+let musicStarted = false;
+
+/* ⭐️ Генерация звезд */
+for (let i = 0; i < 100; i++) {
+    let star = document.createElement("div");
+    star.className = "star";
+    star.style.top = Math.random() * 100 + "%";
+    star.style.left = Math.random() * 100 + "%";
+    star.style.animationDuration = (Math.random() * 2 + 1) + "s";
+    document.getElementById("stars").appendChild(star);
+}
+
+/* 🎵 запуск музыки */
+function startMusic() {
+    if (!musicStarted) {
+        music.play().catch(() => {});
+musicStarted = true;
+    }
+}
+
+document.body.addEventListener("click", startMusic);
+
+/* 🏃‍♂️ убегающая кнопка */
+function moveNoButton() {
+    const btn = noBtn;
+    const maxX = window.innerWidth - btn.offsetWidth;
+    const maxY = window.innerHeight - btn.offsetHeight;
+
+    btn.style.left = Math.random() * maxX + "px";
+    btn.style.top = Math.random() * maxY + "px";
+}
+
+noBtn.addEventListener("mouseenter", moveNoButton);
+noBtn.addEventListener("touchstart", moveNoButton);
+
+/* ➡️ следующий шаг */
+function nextStep() {
+    if (navigator.vibrate) navigator.vibrate(100);
+
+    step++;
+
+    if (step < questions.length) {
+        questionEl.textContent = questions[step][0];
+
+        buttonsEl.innerHTML = `
+            <button onclick="nextStep()">${questions[step][1]}</button>
+            <button class="no" id="noBtn">${questions[step][2]}</button>
+        `;
+
+        setTimeout(() => {
+            const newNo = document.getElementById("noBtn");
+            newNo.addEventListener("mouseenter", moveNoButton);
+            newNo.addEventListener("touchstart", moveNoButton);
+        }, 0);
+
+    } else {
+        finish();
+    }
+}
+
+/* 💖 финал */
+function finish() {
+    questionEl.textContent = "договорились, клолик 💙";
+    questionEl.classList.add("final");
+
+    buttonsEl.innerHTML = "";
+
+    raccoon.src = "https://i.imgur.com/1X5XG6F.png";
+    raccoon.classList.add("happy");
+
+    createHearts();
+}
+
+/* 💕 сердечки */
+function createHearts() {
+    setInterval(() => {
+        let heart = document.createElement("div");
+        heart.className = "heart";
+        heart.innerHTML = "💙";
+
+        heart.style.left = Math.random() * 100 + "vw";
+        heart.style.top = "100%";
+
+        document.body.appendChild(heart);
+
+        setTimeout(() => heart.remove(), 3000);
+    }, 300);
+}
+</script>
+
+</body>
+</html>
